@@ -69,7 +69,7 @@ PY
 
 echo "[6/6] корпус законов"
 python3 - "$ROOT" <<'PY'
-import pathlib, sys
+import pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
 docs = {
  '289fz': ('03_law_289fz.md', 'Федеральный закон № 289-ФЗ «Об отдельных вопросах регулирования платформенной экономики в Российской Федерации»', '31.07.2025', '57'),
@@ -81,13 +81,21 @@ for key, (fn, title, date, pages) in docs.items():
     src = pathlib.Path(f'sources/pages/{key}')
     if not src.exists():
         continue
-    body = []
-    for p in sorted(src.glob('page-*.txt'), key=lambda x: int(x.stem.split('-')[1])):
-        n = int(p.stem.split('-')[1])
-        body.append(f'\n\n===== стр. {n} =====\n\n' + p.read_text(encoding='utf-8', errors='ignore'))
+    txt = root/f'sources/{key}_ocr.txt'
+    if not txt.exists():
+        parts = []
+        for p in sorted(src.glob('page-*.txt'), key=lambda x: int(x.stem.split('-')[1])):
+            n = int(p.stem.split('-')[1])
+            parts.append(f'\n\n===== стр. {n} =====\n\n' + p.read_text(encoding='utf-8', errors='ignore'))
+        txt.write_text(''.join(parts), encoding='utf-8')
+    tmp = root/'corpus'/f'.{key}_raw.md'
+    subprocess.run(['markitdown', str(txt), '-o', str(tmp)], check=False, stdout=subprocess.DEVNULL)
+    body = tmp.read_text(encoding='utf-8') if tmp.exists() else txt.read_text(encoding='utf-8')
+    tmp.unlink(missing_ok=True)
     head = (f'# {title}\n\n**Дата:** {date}. **Страниц в PDF:** {pages}.\n\n'
-            '> Текст получен OCR официального PDF; возможны артефакты распознавания.\n')
-    (root/'corpus'/fn).write_text(head + ''.join(body), encoding='utf-8')
+            '> Текст получен OCR официального PDF, затем конвертирован markitdown; '
+            'возможны артефакты распознавания.\n')
+    (root/'corpus'/fn).write_text(head + body, encoding='utf-8')
     print(f'  {fn}')
 PY
 
