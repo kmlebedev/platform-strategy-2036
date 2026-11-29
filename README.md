@@ -38,6 +38,7 @@
 | `graph_input/` | вход для Graphify |
 | `tools/ocr_pdf.sh` | OCR сканированного PDF в постраничный текст |
 | `refresh.sh` | пересборка источников и корпуса |
+| `benchmarks/` | стенд замера GigaChat 4: русский текст, токены, 1С |
 | `review_prompt.md` | промпт ревью |
 | `article_prompt.md` | промпт пересборки статьи |
 
