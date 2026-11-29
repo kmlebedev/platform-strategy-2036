@@ -1,0 +1,7 @@
+# CLI-инструменты, которые использует refresh.sh.
+#   python3 -m pip install 'markitdown[all]'
+#   uv tool install 'graphifyy[pdf]'
+#   brew install poppler tesseract tesseract-lang
+
+markitdown[all]
+graphifyy[pdf]

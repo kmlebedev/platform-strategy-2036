@@ -1,0 +1,78 @@
+site_name: "Стратегия цифровых платформ — 2036"
+site_description: "Проект стратегии платформизации: что в нём есть, что уже работает и как это соотносится с мировой практикой"
+site_url: https://kmlebedev.github.io/platform-strategy-2036/
+repo_url: https://github.com/kmlebedev/platform-strategy-2036
+repo_name: kmlebedev/platform-strategy-2036
+edit_uri: edit/main/
+
+docs_dir: .pages-site
+site_dir: _site
+
+theme:
+  name: material
+  language: ru
+  font: false
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Переключить на тёмную тему
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Переключить на светлую тему
+
+plugins:
+  - search:
+      lang:
+        - ru
+        - en
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+
+nav:
+  - Статья: index.md
+  - Мировая практика: world.md
+  - "РФ: платформы и инициативы": rf-agents.md
+  - Граф: graph.md
+  - Интерактивный граф: graph.html
+  - Ревью: review.md
+  - О проекте: readme.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/kmlebedev/platform-strategy-2036

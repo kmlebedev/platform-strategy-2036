@@ -1,0 +1,25 @@
+# macOS / Python
+.DS_Store
+.idea/
+__pycache__/
+*.pyc
+.venv/
+
+# Raw downloads and OCR intermediates
+sources/raw/*.html
+sources/raw/*.pdf
+sources/*_ocr.txt
+sources/pages/
+
+# Third-party Graphify skill is installed, not redistributed
+.kimi/skills/graphify/
+
+# Graphify build internals; keep published artifacts
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/graph.html
+!graphify-out/GRAPH_REPORT.md
+
+# MkDocs Pages build output
+.pages-site/
+_site/
