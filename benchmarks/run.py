@@ -32,7 +32,7 @@ def load_jsonl(name):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def api(path, payload=None, method="GET", timeout=180):
+def api(path, payload=None, method="GET", timeout=90):
     if not KEY:
         raise SystemExit("CLOUDRU_API_KEY is not set")
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -43,7 +43,7 @@ def api(path, payload=None, method="GET", timeout=180):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def chat(model, messages, max_tokens=256, temperature=0.0, retries=3):
+def chat(model, messages, max_tokens=256, temperature=0.0, retries=2):
     payload = {
         "model": model,
         "messages": messages,
@@ -104,8 +104,16 @@ def run_tokens(model, corpus):
             "ok": res.get("ok"),
             "error": res.get("error"),
         })
-        print(f"  tokens {item['id']}: {prompt_tokens} prompt tokens, {res.get('latency_s')}s")
+        print(f"  tokens {item['id']}: {prompt_tokens} prompt tokens, {res.get('latency_s')}s", flush=True)
     return {"baseline_tokens": base_tokens, "rows": rows}
+
+
+def is_correct(expected, answer):
+    e, a = norm(expected), norm(answer)
+    if e and e in a:
+        return True
+    tokens = [t for t in e.split() if len(t) > 1]
+    return bool(tokens) and all(t in a for t in tokens)
 
 
 def run_qa(model, qa, corpus, limit=None):
@@ -126,17 +134,19 @@ def run_qa(model, qa, corpus, limit=None):
             "question": item["q"],
             "expected": item["a"],
             "answer": answer,
-            "correct": norm(item["a"]) in norm(answer) or norm(answer) == norm(item["a"]),
+            "correct": is_correct(item["a"], answer),
             "latency_s": res.get("latency_s"),
             "usage": res.get("usage"),
             "ok": res.get("ok"),
             "error": res.get("error"),
         })
-        print(f"  qa {item['id']}: {'OK' if rows[-1]['correct'] else 'FAIL'} — {answer[:80]}")
+        print(f"  qa {item['id']}: {'OK' if rows[-1]['correct'] else 'FAIL'} — {answer[:80]}", flush=True)
     return rows
 
 
-def run_1c(model, tasks, limit=None):
+def run_1c(model, tasks, limit=None, max_tokens=700):
+    global MAX_1C
+    MAX_1C = max_tokens
     rows = []
     items = tasks[:limit] if limit else tasks
     for item in items:
@@ -144,7 +154,7 @@ def run_1c(model, tasks, limit=None):
             {"role": "system", "content": "Ты — программист 1С. Верни только код или запрос, без пояснений."},
             {"role": "user", "content": item["prompt"]},
         ]
-        res = chat(model, messages, max_tokens=900, temperature=0.0)
+        res = chat(model, messages, max_tokens=MAX_1C, temperature=0.0)
         text = res.get("text") or ""
         low = text.lower()
         must = [bool(re.search(p, text, flags=re.IGNORECASE)) for p in item.get("must", [])]
@@ -166,7 +176,7 @@ def run_1c(model, tasks, limit=None):
             "ok": res.get("ok"),
             "error": res.get("error"),
         })
-        print(f"  1c {item['id']}: {passed}/{total} checks, clean={rows[-1]['clean']}")
+        print(f"  1c {item['id']}: {passed}/{total} checks, clean={rows[-1]['clean']}", flush=True)
     return rows
 
 
@@ -175,6 +185,7 @@ def main():
     ap.add_argument("--model", default=os.environ.get("GIGACHAT_MODEL", "GigaChat/GigaChat-4-708B-A41"))
     ap.add_argument("--only", choices=["tokens", "qa", "1c"], default=None)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--max-tokens-1c", type=int, default=700)
     ap.add_argument("--list-models", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -201,19 +212,27 @@ def main():
 
     started = datetime.now(timezone.utc).isoformat()
     out = {"model": args.model, "started": started, "base_url": BASE}
-    if args.only in (None, "tokens"):
-        print("Token efficiency")
-        out["tokens"] = run_tokens(args.model, corpus)
-    if args.only in (None, "qa"):
-        print("Russian QA")
-        out["qa"] = run_qa(args.model, qa, corpus, args.limit)
-    if args.only in (None, "1c"):
-        print("1C tasks")
-        out["1c"] = run_1c(args.model, tasks, args.limit)
-
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe = re.sub(r"[^a-zA-Z0-9_.-]+", "_", args.model)
+    partial = RESULTS / f"partial_{stamp}_{safe}.json"
+
+    def save_partial():
+        partial.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if args.only in (None, "tokens"):
+        print("Token efficiency", flush=True)
+        out["tokens"] = run_tokens(args.model, corpus)
+        save_partial()
+    if args.only in (None, "qa"):
+        print("Russian QA", flush=True)
+        out["qa"] = run_qa(args.model, qa, corpus, args.limit)
+        save_partial()
+    if args.only in (None, "1c"):
+        print("1C tasks", flush=True)
+        out["1c"] = run_1c(args.model, tasks, args.limit, args.max_tokens_1c)
+        save_partial()
+
     path = RESULTS / f"run_{stamp}_{safe}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"saved: {path}")
