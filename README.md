@@ -28,6 +28,8 @@
 | `platform-strategy-2036_article.md` | основной документ: обзорная статья |
 | `platform-strategy-2036_world.md` | сравнение с ЕС, UK, Японией, Кореей, Китаем, США, Индией |
 | `platform-strategy-2036_rf_agents.md` | реестр платформ и мероприятий ИИ-агентов, карта инициатив |
+| `platform-strategy-2036_models.md` | технический обзор моделей: параметры, архитектуры, бенчмарки, экономика, бэклог сравнения |
+| `platform-strategy-2036_models_review_qwen.md` | техническое ревью модельного обзора: Qwen 3.8 Flash, 9 замечаний |
 | `platform-strategy-2036_review_qwen.md` | ревью Qwen 3.8 Flash и журнал правок |
 | `platform-strategy-2036_graph.md` | описание графа, god nodes, Mermaid |
 | `graphify-out/` | `graph.json`, `GRAPH_REPORT.md`, `graph.html` |

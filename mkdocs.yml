@@ -67,6 +67,7 @@ nav:
   - Статья: index.md
   - Мировая практика: world.md
   - "РФ: платформы и инициативы": rf-agents.md
+  - "Модели: что под капотом": models.md
   - Граф: graph.md
   - Интерактивный граф: graph.html
   - Ревью: review.md

@@ -7,6 +7,7 @@ on:
       - "platform-strategy-2036_article.md"
       - "platform-strategy-2036_world.md"
       - "platform-strategy-2036_rf_agents.md"
+      - "platform-strategy-2036_models.md"
       - "platform-strategy-2036_graph.md"
       - "platform-strategy-2036_review_qwen.md"
       - "README.md"
@@ -51,6 +52,7 @@ jobs:
           cp platform-strategy-2036_article.md .pages-site/index.md
           cp platform-strategy-2036_world.md .pages-site/world.md
           cp platform-strategy-2036_rf_agents.md .pages-site/rf-agents.md
+          cp platform-strategy-2036_models.md .pages-site/models.md
           cp platform-strategy-2036_graph.md .pages-site/graph.md
           cp platform-strategy-2036_review_qwen.md .pages-site/review.md
           cp README.md .pages-site/readme.md
